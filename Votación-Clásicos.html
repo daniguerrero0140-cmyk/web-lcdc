@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concours d´ Elegance - Los Clásicos de Cuba</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Calibri', 'Gill Sans', 'Gill Sans MT', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a4c 0%, #2c3e66 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #f0f0f0;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: #25344d;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #1c2a44;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo-container {
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            max-width: 220px;
+            max-height: 120px;
+            display: block;
+            margin: 0 auto;
+            background: #2c3e66;
+            padding: 15px;
+            border-radius: 8px;
+            color: #aabde0;
+            text-align: center;
+            border: 2px dashed #aabde0;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #aabde0;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 5px;
+            color: #89a3d1;
+        }
+        
+        .date {
+            font-size: 0.95rem;
+            margin-top: 10px;
+            color: #89a3d1;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid #3a4f76;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .tab {
+            padding: 10px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #89a3d1;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .tab.active {
+            color: #aabde0;
+            border-bottom: 3px solid #aabde0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        h2 {
+            color: #aabde0;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #3a4f76;
+            padding-bottom: 10px;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            background: #2c3e66;
+            border: 2px solid #3a4f76;
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            border-color: #aabde0;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .option.selected {
+            background: #3a4f76;
+            border-color: #aabde0;
+        }
+        
+        .option h3 {
+            color: #aabde0;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        button {
+            background: #3a4f76;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: block;
+            margin: 25px auto;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #4a6190;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aabde0;
+            font-weight: 600;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #3a4f76;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background: #2c3e66;
+            color: white;
+        }
+        
+        .form-group input:focus {
+            border-color: #aabde0;
+            outline: none;
+        }
+        
+        .chart-container {
+            margin-top: 30px;
+            position: relative;
+            height: 300px;
+        }
+        
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .success {
+            background: #2c4c3b;
+            color: #70cc9e;
+            border: 1px solid #3a6b52;
+        }
+        
+        .error {
+            background: #4c2c2c;
+            color: #cc7070;
+            border: 1px solid #6b3a3a;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .voting-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #89a3d1;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #1c2a44;
+            color: #89a3d1;
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+        
+        .elegant-border {
+            border-top: 2px solid #3a4f76;
+            margin: 25px 0;
+        }
+        
+        /* Nuevos estilos para la sección QR */
+        .qr-section {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #2c3e66;
+            border-radius: 8px;
+        }
+        
+        #qrcode {
+            margin: 15px auto;
+            padding: 10px;
+            background: white;
+            display: inline-block;
+            border-radius: 8px;
+        }
+        
+        .download-btn {
+            background: #3a4f76;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            background: #4a6190;
+        }
+        
+        .instructions {
+            background: #2c3e66;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .instructions h3 {
+            color: #aabde0;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            text-align: left;
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        #currentUrl {
+            word-break: break-all;
+            background: #3a4f76;
+            padding: 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tab {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .instructions ol {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">Los Clásicos de Cuba</div>
+            </div>
+            <h1>Concours d´ Elegance - Los Clásicos de Cuba</h1>
+            <div class="subtitle">Elige tu clásico favorito</div>
+            <div class="date">La Habana, 30 de agosto de 2025</div>
+        </header>
+        
+        <div class="content">
+            <div class="tab-container">
+                <div class="tab active" onclick="showTab('voting')">Votación</div>
+                <div class="tab" onclick="showTab('admin')">Administración</div>
+            </div>
+            
+            <div id="voting" class="tab-content active">
+                <h2>Vota por tu auto favorito</h2>
+                <p class="voting-info">Selecciona uno de los autos clásicos a continuación. ¡Tu voto es importante!</p>
+                
+                <div class="options-container">
+                    <!-- Generando 32 opciones de autos -->
+                    <div class="option" onclick="selectOption(this, 'Auto 1')">
+                        <h3>Auto 1</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 2')">
+                        <h3>Auto 2</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 3')">
+                        <h3>Auto 3</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 4')">
+                        <h3>Auto 4</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 5')">
+                        <h3>Auto 5</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 6')">
+                        <h3>Auto 6</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 7')">
+                        <h3>Auto 7</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 8')">
+                        <h3>Auto 8</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 9')">
+                        <h3>Auto 9</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 10')">
+                        <h3>Auto 10</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 11')">
+                        <h3>Auto 11</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 12')">
+                        <h3>Auto 12</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 13')">
+                        <h3>Auto 13</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 14')">
+                        <h3>Auto 14</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 15')">
+                        <h3>Auto 15</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 16')">
+                        <h3>Auto 16</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 17')">
+                        <h3>Auto 17</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 18')">
+                        <h3>Auto 18</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 19')">
+                        <h3>Auto 19</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 20')">
+                        <h3>Auto 20</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 21')">
+                        <h3>Auto 21</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 22')">
+                        <h3>Auto 22</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 23')">
+                        <h3>Auto 23</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 24')">
+                        <h3>Auto 24</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 25')">
+                        <h3>Auto 25</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 26')">
+                        <h3>Auto 26</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 27')">
+                        <h3>Auto 27</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 28')">
+                        <h3>Auto 28</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 29')">
+                        <h3>Auto 29</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 30')">
+                        <h3>Auto 30</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 31')">
+                        <h3>Auto 31</h3>
+                    </div>
+                    <div class="option" onclick="selectOption(this, 'Auto 32')">
+                        <h3>Auto 32</h3>
+                    </div>
+                </div>
+                
+                <button onclick="vote()">Enviar mi voto</button>
+                
+                <div id="voteMessage" class="message hidden"></div>
+            </div>
+            
+            <div id="admin" class="tab-content">
+                <h2>Panel de Administración</h2>
+                
+                <div id="loginForm">
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label for="username">Usuario:</label>
+                            <input type="text" id="username" placeholder="Ingresa tu usuario">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Contraseña:</label>
+                            <input type="password" id="password" placeholder="Ingresa tu contraseña">
+                        </div>
+                        <button onclick="login()">Acceder</button>
+                    </div>
+                </div>
+                
+                <div id="resultsPanel" class="hidden">
+                    <h2>Resultados de la Votación</h2>
+                    <div class="chart-container">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                    
+                    <!-- Nueva sección para generación de QR -->
+                    <div class="qr-section">
+                        <h3>Generar Código QR para Votación</h3>
+                        <button onclick="generateQR()">Generar Código QR</button>
+                        <div id="qrcode"></div>
+                        <button id="downloadQR" class="download-btn hidden" onclick="downloadQR()">Descargar QR</button>
+                    </div>
+                    
+                    <!-- Instrucciones para publicar el sitio -->
+                    <div class="instructions">
+                        <h3>Instrucciones para Publicar el Sitio</h3>
+                        <p>Para que los usuarios puedan acceder a tu página de votación:</p>
+                        <ol>
+                            <li>Sube este archivo HTML a un servicio de hosting (como GitHub Pages, Netlify, Vercel o un hosting tradicional)</li>
+                            <li>Una vez publicado, genera el código QR con la URL completa usando el botón arriba</li>
+                            <li>Imprime el código QR y colócalo en lugares visibles para que los usuarios puedan escanearlo</li>
+                        </ol>
+                        <p>URL actual: <span id="currentUrl"></span></p>
+                    </div>
+                    
+                    <div class="elegant-border"></div>
+                    <button onclick="exportData()">Exportar Datos</button>
+                    <button onclick="resetVotes()">Reiniciar Votación</button>
+                </div>
+                
+                <div id="loginMessage" class="message hidden"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Los Clásicos de Cuba 2025 | Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        // Inicializar datos de votación para 32 autos
+        let votes = {};
+        for (let i = 1; i <= 32; i++) {
+            votes['Auto ' + i] = 0;
+        }
+        
+        let selectedOption = null;
+        let chart = null;
+        
+        // Cargar votos guardados al iniciar
+        function loadVotes() {
+            const savedVotes = localStorage.getItem('carVotes');
+            if (savedVotes) {
+                votes = JSON.parse(savedVotes);
+            }
+        }
+        
+        // Guardar votos
+        function saveVotes() {
+            localStorage.setItem('carVotes', JSON.stringify(votes));
+        }
+        
+        // Mostrar u ocultar pestañas
+        function showTab(tabName) {
+            // Ocultar todos los contenidos de pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Actualizar pestañas activas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+            
+            // Si es la pestaña de administración, ocultar resultados hasta login
+            if (tabName === 'admin') {
+                document.getElementById('resultsPanel').classList.add('hidden');
+                document.getElementById('loginForm').classList.remove('hidden');
+            }
+        }
+        
+        // Seleccionar una opción de voto
+        function selectOption(element, car) {
+            // Deseleccionar cualquier opción previa
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Seleccionar la nueva opción
+            element.classList.add('selected');
+            selectedOption = car;
+        }
+        
+        // Enviar voto
+        function vote() {
+            if (!selectedOption) {
+                showMessage('voteMessage', 'error', 'Por favor, selecciona un auto antes de votar.');
+                return;
+            }
+            
+            // Registrar el voto
+            votes[selectedOption]++;
+            saveVotes();
+            
+            // Mostrar mensaje de éxito
+            showMessage('voteMessage', 'success', `¡Gracias por tu voto al ${selectedOption}!`);
+            
+            // Deseleccionar la opción
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            selectedOption = null;
+            
+            // Limpiar mensaje después de 5 segundos
+            setTimeout(() => {
+                document.getElementById('voteMessage').classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Iniciar sesión en el panel de administración
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Credenciales hardcodeadas (solo para demostración)
+            if (username === 'Muromets' && password === 'ikarus14') {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('resultsPanel').classList.remove('hidden');
+                document.getElementById('loginMessage').classList.add('hidden');
+                
+                // Mostrar resultados
+                showResults();
+            } else {
+                showMessage('loginMessage', 'error', 'Credenciales incorrectas. Inténtalo de nuevo.');
+            }
+        }
+        
+        // Mostrar resultados en gráfico
+        function showResults() {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            
+            // Destruir gráfico previo si existe
+            if (chart) {
+                chart.destroy();
+            }
+            
+            // Crear nuevo gráfico
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(votes),
+                    datasets: [{
+                        label: 'Votos',
+                        data: Object.values(votes),
+                        backgroundColor: 'rgba(170, 189, 224, 0.7)',
+                        borderColor: 'rgb(170, 189, 224)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                color: '#aabde0'
+                            },
+                            grid: {
+                                color: '#3a4f76'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#aabde0',
+                                maxRotation: 90,
+                                minRotation: 45
+                            },
+                            grid: {
+                                color: '#3a4f76'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Resultados de la Votación',
+                            color: '#aabde0',
+                            font: {
+                                size: 18
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Exportar datos
+        function exportData() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Automóvil,Votos\n";
+            
+            for (const [car, voteCount] of Object.entries(votes)) {
+                csvContent += `${car},${voteCount}\n`;
+            }
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "resultados_votacion.csv");
+            document.body.appendChild(link);
+            
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Reiniciar votación
+        function resetVotes() {
+            if (confirm('¿Estás seguro de que deseas reiniciar todos los votos? Esta acción no se puede deshacer.')) {
+                for (const car in votes) {
+                    votes[car] = 0;
+                }
+                saveVotes();
+                showResults();
+                alert('Todos los votos han sido reiniciados.');
+            }
+        }
+        
+        // Mostrar mensajes
+        function showMessage(elementId, type, text) {
+            const messageElement = document.getElementById(elementId);
+            messageElement.textContent = text;
+            messageElement.classList.remove('hidden', 'success', 'error');
+            messageElement.classList.add(type);
+        }
+        
+        // Generar código QR
+        function generateQR() {
+            // Obtener la URL actual
+            const currentUrl = window.location.href;
+            document.getElementById('currentUrl').textContent = currentUrl;
+            
+            // Limpiar contenedor QR previo
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // Generar el código QR
+            QRCode.toCanvas(document.getElementById('qrcode'), currentUrl, {
+                width: 200,
+                margin: 1,
+                color: {
+                    dark: '#1a2a4c',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) {
+                    console.error(error);
+                    alert('Error al generar el código QR: ' + error);
+                } else {
+                    // Mostrar botón de descarga
+                    document.getElementById('downloadQR').classList.remove('hidden');
+                }
+            });
+        }
+        
+        // Descargar código QR
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                alert('Primero genera el código QR');
+                return;
+            }
+            
+            const url = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'qr-votacion-clasicos-cuba.png';
+            link.href = url;
+            link.click();
+        }
+        
+        // Inicializar la página
+        window.onload = function() {
+            loadVotes();
+        };
+    </script>
+</body>
+</html>
